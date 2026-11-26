@@ -1,0 +1,17 @@
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: weightloss-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./server/database/database.sql:/docker-entrypoint-initdb.d/database.sql:ro
+
+volumes:
+  mysql_data:
