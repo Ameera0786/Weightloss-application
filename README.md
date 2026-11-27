@@ -76,6 +76,7 @@ DB_PORT=3307
 DB_USER=root
 DB_PASSWORD=your_password
 DB_NAME=weightloss
+SESSION_SECRET_KEY=your_generated_secret_key
 ```
 
 Replace `your_password` with your MySQL password.
@@ -83,6 +84,9 @@ Replace `your_password` with your MySQL password.
 ### 3. Start the MySQL Database
 
 From the project root, run:
+openssl rand -hex 32
+
+Add the key to the env, then run 
 
 ```bash
 docker compose up -d
