@@ -8,6 +8,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from routes.auth_route import router as auth_router
 from routes.weight_route import router as weight_router
+from routes.workout_route import router as workout_router
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
@@ -38,6 +39,7 @@ app.add_middleware(
 
 app.include_router(auth_router)
 app.include_router(weight_router)
+app.include_router(workout_router)
 
 @app.get("/")
 def home():
