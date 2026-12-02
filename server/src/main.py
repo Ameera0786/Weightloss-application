@@ -29,7 +29,8 @@ app.add_middleware(
         "http://localhost:5173",
         "http://127.0.0.1:5173",
         "http://localhost:5174",
-        "http://127.0.0.1:5174"
+        "http://127.0.0.1:5174",
+        "https://weightloss-frontend-795072539135.us-central1.run.app"
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -40,8 +41,8 @@ app.add_middleware(
     SessionMiddleware,
     secret_key=os.getenv("SESSION_SECRET_KEY"),
     max_age=3600,
-    same_site="lax",
-    https_only=False
+    same_site="none",
+    https_only=True
 )
 
 app.include_router(auth_router)

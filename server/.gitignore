@@ -1,3 +1,4 @@
+
 # Python
 __pycache__/
 *.py[cod]
@@ -9,8 +10,17 @@ venv/
 
 # Environment variables
 .env
+.env.*
+!.env.example
 
 # Testing
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Node
+node_modules/
+dist/
+
+# IDE
+.vscode/

@@ -2,7 +2,15 @@
 
 A web application that allows users to track their weight, monitor progress toward their weight goals, and record workouts. The application provides visualizations of weight and workout progress through an interactive dashboard.
 
-This project was developed for a Microservices Final Project to demonstrate REST API development, authentication, access control, containerization, API usage monitoring, and load testing.
+This project was developed for a Microservices Final Project to demonstrate REST API development, authentication, access control, containerization, API usage monitoring, cloud deployment, and load testing.
+
+## Live Application
+
+The application is deployed on Google Cloud.
+
+- **Frontend:** https://weightloss-frontend-795072539135.us-central1.run.app
+- **Backend API:** https://weightloss-backend-795072539135.us-central1.run.app
+- **Interactive API Documentation:** https://weightloss-backend-795072539135.us-central1.run.app/docs
 
 ## Features
 
@@ -54,6 +62,10 @@ This project was developed for a Microservices Final Project to demonstrate REST
 - Git
 - GitHub
 - Locust
+- Google Cloud Run
+- Google Cloud SQL
+- Google Cloud Secret Manager
+- Google Cloud Build
 
 ## Project Structure
 
@@ -73,6 +85,8 @@ Weightloss-application/
 │   ├── usage_middleware.py
 │   ├── locustfile.py
 │   ├── requirements.txt
+│   ├── Dockerfile
+│   ├── .dockerignore
 │   ├── .env.example
 │   └── .gitignore
 ├── client/
@@ -82,6 +96,9 @@ Weightloss-application/
 │   │   ├── App.css
 │   │   ├── api.js
 │   │   └── index.css
+│   ├── Dockerfile
+│   ├── nginx.conf
+│   ├── .dockerignore
 │   ├── index.html
 │   └── package.json
 └── README.md
@@ -259,14 +276,14 @@ The application uses session-based authentication to protect API endpoints.
 
 ## Database
 
-The application uses MySQL running inside a Docker container.
+The application uses MySQL running inside a Docker container during local development. The production database is hosted using Google Cloud SQL.
 
-| Setting | Value |
-|---|---|
-| Database | `weightloss` |
-| Container | `weightloss-mysql` |
-| Host port | `3307` |
-| Container port | `3306` |
+| Setting | Local Development | Production |
+|---|---|---|
+| Database | MySQL | Google Cloud SQL for MySQL |
+| Database name | `weightloss` | `weightloss` |
+| Container | `weightloss-mysql` | Managed cloud instance |
+| Host port | `3307` | Not publicly exposed |
 
 ### Database Tables
 
@@ -313,8 +330,6 @@ export LOCUST_EMAIL="your-test-account@email.com"
 export LOCUST_PASSWORD="your-test-password"
 ```
 
-There's a user created with the email loadtest@example.com and password load2026. This was used for locust testing. 
-
 These variables allow Locust to authenticate simulated users without hardcoding credentials in the test file.
 
 ### 3. Start Locust
@@ -325,7 +340,11 @@ From the `server` directory, run:
 locust -f locustfile.py --host http://localhost:8000
 ```
 
-For cloud testing, replace the local URL with the deployed backend URL.
+For cloud testing, replace the local URL with the deployed backend URL:
+
+```bash
+locust -f locustfile.py --host https://weightloss-backend-795072539135.us-central1.run.app
+```
 
 ### 4. Access the Locust Interface
 
@@ -381,9 +400,37 @@ To remove the database volume as well, Docker requires an additional `-v` option
 
 ## Deployment
 
-The application is developed using Docker and Docker Compose.
+The application is deployed on Google Cloud using separate services for the frontend and backend.
 
-The cloud deployment configuration and production environment variables should be documented here once deployment is completed.
+### Cloud Architecture
+
+| Component | Google Cloud Service | Description |
+|---|---|---|
+| Frontend | Cloud Run | Hosts the React production build served through Nginx |
+| Backend | Cloud Run | Hosts the FastAPI REST API |
+| Database | Cloud SQL | Hosts the production MySQL database |
+| Credentials | Secret Manager | Stores database passwords and session secrets |
+| Container builds | Cloud Build | Builds container images during source deployments |
+
+### Deployment Configuration
+
+The frontend and backend are deployed as independent Cloud Run services.
+
+The frontend is built using a multi-stage Dockerfile. Vite generates the production build, and Nginx serves the resulting static files on port 8080.
+
+The backend runs FastAPI using Uvicorn and connects to the Cloud SQL database through a Cloud SQL Unix socket.
+
+Production configuration includes:
+- Cloud SQL connection for database access
+- Secret Manager for sensitive environment variables
+- Secure session cookies over HTTPS
+- CORS configuration to allow communication between the frontend and backend
+- Separate frontend and backend Cloud Run services
+
+### Production URLs
+
+- Frontend: https://weightloss-frontend-795072539135.us-central1.run.app
+- Backend: https://weightloss-backend-795072539135.us-central1.run.app
 
 ## Example Use Cases
 
@@ -411,5 +458,4 @@ The cloud deployment configuration and production environment variables should b
 ## Author
 
 Ameera Syed
-
 Developed as a Microservices Final Project.

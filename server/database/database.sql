@@ -54,4 +54,3 @@ CREATE TABLE IF NOT EXISTS endpoint_usage (
 -- admin pass: admin123
 INSERT INTO users (username, email, password_hash, role) VALUES
 ('admin', 'admin@example.com', '$argon2id$v=19$m=65536,t=3,p=4$BbLLjDTKOhwk44MFYQ+NfA$SrZzaBGbgqb4K6pkTbEofvghYfwUUlxfLBv7zLR4t4w', 'admin');
-
