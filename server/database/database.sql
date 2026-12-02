@@ -34,4 +34,6 @@ CREATE TABLE weight_entries (
 
     FOREIGN KEY (user_id) REFERENCES users(user_id)
         ON DELETE CASCADE
+
+    UNIQUE (user_id, entry_date)
 );
