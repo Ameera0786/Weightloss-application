@@ -1,16 +1,36 @@
 # Weight Loss Tracker
 
-A web application that allows users to track their weight, monitor progress toward their weight goals, and visualize changes over time.
+A web application that allows users to track their weight, monitor progress toward their weight goals, and record workouts. The application provides visualizations of weight and workout progress through an interactive dashboard.
+
+This project was developed for a Microservices Final Project to demonstrate REST API development, authentication, access control, containerization, API usage monitoring, and load testing.
 
 ## Features
 
+### User Features
 - User registration and login
-- Secure authentication using JWT
+- Secure session-based authentication
+- Password hashing
 - User and admin roles
-- Log and manage weight entries
-- Record and manage workouts
-- View weight progress over time through charts
-- Admin endpoint for API usage statistics
+- Log, edit, and delete weight entries
+- Record, edit, and delete workouts
+- View weight progress through charts
+- View daily exercise minutes
+- View total exercise minutes by workout type
+- View workout history
+
+### Administrative Features
+- Dedicated admin dashboard
+- View total API requests
+- View API errors
+- View endpoint usage statistics
+- Monitor average endpoint response times
+- Restrict analytics access to administrators
+
+### Performance Testing
+- Load testing using Locust
+- Simulate multiple concurrent users
+- Measure API response latency
+- Monitor request throughput and failures
 
 ## Technologies
 
@@ -19,16 +39,21 @@ A web application that allows users to track their weight, monitor progress towa
 - FastAPI
 - MySQL
 - MySQL Connector
-- JWT Authentication
+- SessionMiddleware
+- Password hashing with Argon2
 
 **Frontend**
 - React
 - JavaScript
+- Vite
+- CSS
 
-**Development & Deployment**
+**Development and Deployment**
 - Docker
 - Docker Compose
+- Git
 - GitHub
+- Locust
 
 ## Project Structure
 
@@ -45,9 +70,20 @@ Weightloss-application/
 │   ├── database/
 │   │   └── database.sql
 │   ├── tests/
+│   ├── usage_middleware.py
+│   ├── locustfile.py
 │   ├── requirements.txt
 │   ├── .env.example
 │   └── .gitignore
+├── client/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── App.jsx
+│   │   ├── App.css
+│   │   ├── api.js
+│   │   └── index.css
+│   ├── index.html
+│   └── package.json
 └── README.md
 ```
 
@@ -56,6 +92,7 @@ Weightloss-application/
 ### Prerequisites
 
 - Python 3.10 or later
+- Node.js and npm
 - Docker Desktop
 - Git
 
@@ -70,63 +107,155 @@ cd Weightloss-application
 
 Create a `.env` file inside the `server` directory using `.env.example` as a template.
 
+```bash
+cp server/.env.example server/.env
+```
+
+Configure the following variables:
+
 ```env
 DB_HOST=127.0.0.1
 DB_PORT=3307
 DB_USER=root
-DB_PASSWORD=your_password
+DB_PASSWORD=your_mysql_password
 DB_NAME=weightloss
 SESSION_SECRET_KEY=your_generated_secret_key
 ```
 
-Replace `your_password` with your MySQL password.
+Generate a secure session secret key:
+
+```bash
+openssl rand -hex 32
+```
+
+Copy the generated value into `SESSION_SECRET_KEY` in your `.env` file.
+
+**Important:** Never commit your `.env` file or publish database passwords, session keys, or account credentials.
 
 ### 3. Start the MySQL Database
 
 From the project root, run:
-openssl rand -hex 32
-
-Add the key to the env, then run 
 
 ```bash
-docker compose up -d
+docker compose --env-file server/.env up -d
 ```
 
-Docker Compose starts the MySQL container and initializes the database using `server/database/database.sql` when the database volume is first created.
+Docker Compose starts the MySQL container.
+
+The database is initialized using `server/database/database.sql` when the database volume is first created.
+
+The database uses a persistent Docker volume, so stopping the container does not automatically delete stored records.
 
 ### 4. Set Up the Backend
 
-Navigate to the server directory:
+Open a terminal and navigate to the server directory:
 
 ```bash
 cd server
 ```
 
-Create and activate a Python virtual environment:
+Create a Python virtual environment:
 
 ```bash
 python3 -m venv venv
+```
+
+Activate the virtual environment:
+
+```bash
 source venv/bin/activate
 ```
 
-Install dependencies:
+Install the backend dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 5. Run the FastAPI Server
+### 5. Start the Backend
 
-From the `server` directory:
+From the `server` directory, run:
 
 ```bash
 uvicorn src.main:app --reload
 ```
 
-The API will be available at:
+The backend API will be available at:
 
-- API: http://127.0.0.1:8000
-- API Documentation: http://127.0.0.1:8000/docs
+- API: http://localhost:8000
+- Interactive API documentation: http://localhost:8000/docs
+
+### 6. Set Up the Frontend
+
+Open another terminal and navigate to the client directory:
+
+```bash
+cd client
+```
+
+Install the frontend dependencies:
+
+```bash
+npm install
+```
+
+Start the React development server:
+
+```bash
+npm run dev -- --port 5174
+```
+
+Open the application in your browser:
+
+http://localhost:5174
+
+## API Documentation
+
+The backend provides REST API endpoints for authentication, weight tracking, workout management, and administrative analytics.
+
+### Authentication Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/auth/register` | Register a new user |
+| POST | `/auth/login` | Log in |
+| GET | `/auth/me` | Retrieve current user information |
+| POST | `/auth/logout` | Log out |
+
+### Weight Tracking Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/weight/` | Retrieve the current user's weight entries |
+| POST | `/weight/` | Create a weight entry |
+| PUT | `/weight/{entry_id}` | Update a weight entry |
+| DELETE | `/weight/{entry_id}` | Delete a weight entry |
+
+### Workout Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/workouts/` | Retrieve the current user's workouts |
+| POST | `/workouts/` | Create a workout |
+| PUT | `/workouts/{workout_id}` | Update a workout |
+| DELETE | `/workouts/{workout_id}` | Delete a workout |
+
+### Administrative Analytics Endpoint
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/analytics/usage-stats` | Retrieve API usage statistics |
+
+The administrative analytics endpoint is restricted to users with the admin role.
+
+### API Access Controls
+
+The application uses session-based authentication to protect API endpoints.
+
+- Users must log in to access protected endpoints.
+- Each user can only access their own weight entries and workout records.
+- Administrators have access to the administrative analytics endpoint.
+- Regular users are denied access to administrative statistics.
 
 ## Database
 
@@ -134,38 +263,153 @@ The application uses MySQL running inside a Docker container.
 
 | Setting | Value |
 |---|---|
-| Database | weightloss |
-| Container | weightloss-mysql |
-| Host port | 3307 |
-| Container port | 3306 |
+| Database | `weightloss` |
+| Container | `weightloss-mysql` |
+| Host port | `3307` |
+| Container port | `3306` |
 
-The database currently contains the following tables:
+### Database Tables
 
-- `users` – User accounts and roles
-- `workouts` – Workout records
-- `weight_entries` – Weight tracking records
+| Table | Description |
+|---|---|
+| `users` | User accounts, password hashes, and roles |
+| `weight_entries` | User weight records |
+| `workouts` | User workout records |
+| `endpoint_usage` | API endpoint usage statistics |
+
+### API Usage Tracking
+
+The application uses FastAPI middleware to monitor API requests.
+
+For each request, the middleware records:
+- Endpoint path
+- HTTP method
+- Response status code
+- Response time in milliseconds
+- Request timestamp
+
+The analytics service aggregates this information and makes it available through the administrative analytics endpoint.
+
+## Load Testing with Locust
+
+Locust is used to evaluate application performance under different levels of concurrent user activity.
+
+### 1. Install Locust
+
+Activate the backend virtual environment and run:
+
+```bash
+pip install locust
+```
+
+### 2. Configure Test Account Credentials
+
+Create a dedicated test account in the application.
+
+Set the account credentials as environment variables in your terminal:
+
+```bash
+export LOCUST_EMAIL="your-test-account@email.com"
+export LOCUST_PASSWORD="your-test-password"
+```
+
+There's a user created with the email loadtest@example.com and password load2026. This was used for locust testing. 
+
+These variables allow Locust to authenticate simulated users without hardcoding credentials in the test file.
+
+### 3. Start Locust
+
+From the `server` directory, run:
+
+```bash
+locust -f locustfile.py --host http://localhost:8000
+```
+
+For cloud testing, replace the local URL with the deployed backend URL.
+
+### 4. Access the Locust Interface
+
+Open the following address:
+
+http://localhost:8089
+
+Configure the number of simulated users and the spawn rate.
+
+### 5. Testing Scenarios
+
+The application can be tested with the following concurrent user counts:
+
+| Test | Concurrent Users | Spawn Rate | Duration |
+|---|---:|---:|---:|
+| 1 | 10 | 2 users/sec | 2 minutes |
+| 2 | 25 | 5 users/sec | 2 minutes |
+| 3 | 50 | 5 users/sec | 2 minutes |
+| 4 | 100 | 10 users/sec | 2 minutes |
+
+Each test measures how the application performs as the number of concurrent users increases.
+
+### 6. Performance Measurements
+
+The following metrics are collected:
+
+- Total number of requests
+- Average response time
+- Median response time
+- 95th percentile response time
+- Requests per second
+- Number of failed requests
+
+Locust provides downloadable CSV reports that can be used to analyze performance and create graphs for the final project report.
 
 ## Development
 
-To stop the MySQL container:
+### Starting the Database
+
+```bash
+docker compose --env-file server/.env up -d
+```
+
+### Stopping the Database
 
 ```bash
 docker compose down
 ```
 
-To start it again:
+The database information is stored in a Docker volume and persists when the container is stopped.
 
-```bash
-docker compose up -d
-```
+To remove the database volume as well, Docker requires an additional `-v` option. This permanently deletes the stored database data, so use it carefully.
 
-Database information is stored in a Docker volume so it persists when the container is stopped.
+## Deployment
+
+The application is developed using Docker and Docker Compose.
+
+The cloud deployment configuration and production environment variables should be documented here once deployment is completed.
+
+## Example Use Cases
+
+**Use Case 1: Tracking Weight**
+
+1. A user registers and logs in.
+2. The user enters their current weight.
+3. The application saves the entry.
+4. The dashboard displays weight history and progress through charts.
+
+**Use Case 2: Logging a Workout**
+
+1. A user logs into the application.
+2. The user records a workout and its duration.
+3. The application saves the workout.
+4. The workout dashboard displays daily exercise minutes and totals by workout type.
+
+**Use Case 3: Viewing Administrative Analytics**
+
+1. An administrator logs into the application.
+2. The administrator accesses the analytics dashboard.
+3. The dashboard displays API request counts, errors, and response times.
+4. The administrator can monitor endpoint usage.
 
 ## Author
-Ameera Syed
-Developed as a microservices final project.
 
-## Created users
-test@example.com Test2026
-loadtest@example.com load2026
-admin@example.com admin123
+Ameera Syed
+
+Developed as a Microservices Final Project.
