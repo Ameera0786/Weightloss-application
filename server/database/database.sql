@@ -1,3 +1,5 @@
+DROP DATABASE IF EXISTS weightloss;
+
 CREATE DATABASE IF NOT EXISTS weightloss;
 
 USE weightloss;
@@ -33,7 +35,23 @@ CREATE TABLE weight_entries (
     entry_date DATE NOT NULL,
 
     FOREIGN KEY (user_id) REFERENCES users(user_id)
-        ON DELETE CASCADE
+        ON DELETE CASCADE,
 
     UNIQUE (user_id, entry_date)
 );
+
+-- Endpoint Usage
+CREATE TABLE IF NOT EXISTS endpoint_usage (
+    usage_id INT AUTO_INCREMENT PRIMARY KEY,
+    endpoint VARCHAR(255) NOT NULL,
+    method VARCHAR(10) NOT NULL,
+    status_code INT NOT NULL,
+    response_time_ms FLOAT NOT NULL,
+    request_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Insert sample data
+-- admin pass: admin123
+INSERT INTO users (username, email, password_hash, role) VALUES
+('admin', 'admin@example.com', '$argon2id$v=19$m=65536,t=3,p=4$BbLLjDTKOhwk44MFYQ+NfA$SrZzaBGbgqb4K6pkTbEofvghYfwUUlxfLBv7zLR4t4w', 'admin');
+
