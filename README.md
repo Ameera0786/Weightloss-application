@@ -164,3 +164,8 @@ Database information is stored in a Docker volume so it persists when the contai
 ## Author
 Ameera Syed
 Developed as a microservices final project.
+
+## Created users
+test@example.com Test2026
+loadtest@example.com load2026
+admin@example.com admin123
